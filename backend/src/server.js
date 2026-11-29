@@ -1,33 +1,12 @@
 require("dotenv").config();
 
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
-const pool = require("./db/pool");
-
-const app = express();
-
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
-
-app.get("/api/health", async (req, res) => {
-  try {
-    await pool.query("SELECT 1");
-
-    res.status(200).json({
-      status: "ok",
-      database: "connected",
-    });
-  } catch (error) {
-    res.status(503).json({
-      status: "error",
-      database: "disconnected",
-    });
-  }
-});
+const app = require("./app");
 
 const PORT = process.env.PORT || 5000;
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error("A secure JWT_SECRET is required.");
+}
 
 app.listen(PORT, () => {
   console.log(`Sweety API running on port ${PORT}`);
