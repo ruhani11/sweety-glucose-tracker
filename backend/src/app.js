@@ -4,7 +4,9 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const pool = require("./db/pool");
+
 const authRoutes = require("./routes/auth.routes");
+const readingRoutes = require("./routes/reading.routes");
 
 const app = express();
 
@@ -12,6 +14,7 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
+// Health check
 app.get("/api/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -28,14 +31,18 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+// API routes
 app.use("/api/auth", authRoutes);
+app.use("/api/readings", readingRoutes);
 
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     message: "Route not found.",
   });
 });
 
+// Global error handler
 app.use((error, req, res, next) => {
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({
