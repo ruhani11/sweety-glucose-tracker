@@ -11,6 +11,7 @@ import { useAuth } from "./context/AuthContext";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Readings from "./pages/Readings";
+import Reports from "./pages/Reports";
 import Layout from "./components/Layout";
 
 function ProtectedRoute({ children }) {
@@ -70,6 +71,7 @@ export default function App() {
           >
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/readings" element={<Readings />} />
+            <Route path="/reports" element={<Reports />} />
           </Route>
 
           <Route

@@ -4,6 +4,7 @@ import {
   Activity,
   LayoutDashboard,
   ClipboardList,
+  BarChart3,
   LogOut,
   UserRound,
 } from "lucide-react";
@@ -20,6 +21,11 @@ const navigation = [
     label: "My Readings",
     path: "/readings",
     icon: ClipboardList,
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: BarChart3,
   },
 ];
 
@@ -128,7 +134,7 @@ export default function Layout() {
         </header>
 
         {/* Mobile navigation */}
-        <nav className="flex gap-2 border-b border-slate-200 bg-white p-3 lg:hidden">
+        <nav className="flex flex-wrap gap-2 border-b border-slate-200 bg-white p-3 lg:hidden">
           {navigation.map(({ label, path, icon: Icon }) => (
             <NavLink
               key={path}
@@ -147,6 +153,7 @@ export default function Layout() {
           ))}
         </nav>
 
+        {/* Main content */}
         <div className="mx-auto max-w-7xl p-5 lg:p-8">
           <Outlet />
         </div>
