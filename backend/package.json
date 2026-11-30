@@ -10,7 +10,8 @@
     "db:init": "node src/db/init.js",
     "worker": "node src/workers/reminder.worker.js",
     "reminders:now": "node src/scripts/enqueueReminder.js",
-    "doctor:setup": "node src/scripts/setupDoctor.js"
+    "doctor:setup": "node src/scripts/setupDoctor.js",
+    "seed": "node src/scripts/seed.js"
   },
   "keywords": [],
   "author": "",
