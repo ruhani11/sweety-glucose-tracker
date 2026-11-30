@@ -1,8 +1,15 @@
 const pool = require("../db/pool");
+
 const {
   getToday,
   isValidDate,
 } = require("../utils/reading.validation");
+
+const {
+  getReportCacheKey,
+  getCachedReport,
+  cacheReport,
+} = require("../services/reportCache");
 
 function getDateRange(type, date) {
   if (type === "daily") {
@@ -19,7 +26,6 @@ function getDateRange(type, date) {
     };
   }
 
-  // Previous calendar month
   const previousMonth = new Date(`${date}T00:00:00.000Z`);
 
   previousMonth.setUTCDate(1);
@@ -55,6 +61,23 @@ function generateReport(type) {
           message: "Previous month is outside the supported date range.",
         });
       }
+
+      // Check Redis cache before calculating the report
+      const cacheKey = await getReportCacheKey(
+        req.user.id,
+        type,
+        date
+      );
+
+      const cached = await getCachedReport(cacheKey);
+
+      if (cached) {
+        res.setHeader("X-Cache", "HIT");
+
+        return res.status(200).json(cached);
+      }
+
+      res.setHeader("X-Cache", cacheKey ? "MISS" : "BYPASS");
 
       const { startDate, endDate } = getDateRange(type, date);
 
@@ -107,7 +130,6 @@ function generateReport(type) {
 
         report.readings = readingsResult.rows;
       } else {
-        // Daily averages for the monthly trend chart
         const trendResult = await pool.query(
           `SELECT
              to_char(reading_date, 'YYYY-MM-DD') AS reading_date,
@@ -123,6 +145,9 @@ function generateReport(type) {
 
         report.trend = trendResult.rows;
       }
+
+      // Cache generated report
+      await cacheReport(cacheKey, report);
 
       return res.status(200).json(report);
     } catch (error) {

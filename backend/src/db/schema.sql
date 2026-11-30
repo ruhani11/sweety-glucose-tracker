@@ -32,3 +32,49 @@ CREATE TABLE IF NOT EXISTS readings (
     CONSTRAINT unique_daily_slot
         UNIQUE (user_id, reading_date, time_slot)
 );
+
+
+-- Report cache version for each user
+
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS report_version BIGINT NOT NULL DEFAULT 0;
+
+
+-- Automatically invalidate cached reports when readings change
+
+CREATE OR REPLACE FUNCTION bump_report_version()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+
+        UPDATE users
+        SET report_version = report_version + 1
+        WHERE id = OLD.user_id;
+
+    ELSIF TG_OP = 'UPDATE' THEN
+
+        UPDATE users
+        SET report_version = report_version + 1
+        WHERE id IN (OLD.user_id, NEW.user_id);
+
+    ELSE
+
+        UPDATE users
+        SET report_version = report_version + 1
+        WHERE id = NEW.user_id;
+
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- Recreate the report cache invalidation trigger
+
+DROP TRIGGER IF EXISTS reading_report_invalidation ON readings;
+
+CREATE TRIGGER reading_report_invalidation
+AFTER INSERT OR UPDATE OR DELETE ON readings
+FOR EACH ROW
+EXECUTE FUNCTION bump_report_version();
