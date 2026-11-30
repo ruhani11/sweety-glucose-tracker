@@ -7,8 +7,11 @@ import {
 
 import AuthProvider from "./context/AuthProvider";
 import { useAuth } from "./context/AuthContext";
+
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
+import Readings from "./pages/Readings";
+import Layout from "./components/Layout";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -39,6 +42,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+
           <Route
             path="/login"
             element={
@@ -58,18 +62,21 @@ export default function App() {
           />
 
           <Route
-            path="/dashboard"
             element={
               <ProtectedRoute>
-                <Dashboard />
+                <Layout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/readings" element={<Readings />} />
+          </Route>
 
           <Route
             path="*"
             element={<Navigate to="/dashboard" replace />}
           />
+
         </Routes>
       </AuthProvider>
     </BrowserRouter>
