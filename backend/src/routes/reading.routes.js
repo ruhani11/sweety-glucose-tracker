@@ -1,5 +1,7 @@
 const express = require("express");
+
 const authenticate = require("../middleware/auth.middleware");
+const { requireRole } = require("../middleware/auth.middleware");
 
 const {
   createReading,
@@ -10,7 +12,8 @@ const {
 
 const router = express.Router();
 
-router.use(authenticate);
+// Only authenticated patients can manage readings
+router.use(authenticate, requireRole("patient"));
 
 router.post("/", createReading);
 router.get("/", getReadings);

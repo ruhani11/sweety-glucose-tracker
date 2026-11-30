@@ -12,7 +12,10 @@ import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Readings from "./pages/Readings";
 import Reports from "./pages/Reports";
+import DoctorDashboard from "./pages/DoctorDashboard";
+
 import Layout from "./components/Layout";
+import RoleRoute from "./components/RoleRoute";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -32,9 +35,31 @@ function GuestRoute({ children }) {
   }
 
   return user ? (
-    <Navigate to="/dashboard" replace />
+    <Navigate
+      to={user.role === "doctor" ? "/doctor" : "/dashboard"}
+      replace
+    />
   ) : (
     children
+  );
+}
+
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="p-8">Loading...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return (
+    <Navigate
+      to={user.role === "doctor" ? "/doctor" : "/dashboard"}
+      replace
+    />
   );
 }
 
@@ -43,6 +68,8 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+
+          {/* Public authentication routes */}
 
           <Route
             path="/login"
@@ -62,6 +89,8 @@ export default function App() {
             }
           />
 
+          {/* Protected application layout */}
+
           <Route
             element={
               <ProtectedRoute>
@@ -69,14 +98,46 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/readings" element={<Readings />} />
-            <Route path="/reports" element={<Reports />} />
+
+            {/* Patient-only routes */}
+
+            <Route element={<RoleRoute role="patient" />}>
+
+              <Route
+                path="/dashboard"
+                element={<Dashboard />}
+              />
+
+              <Route
+                path="/readings"
+                element={<Readings />}
+              />
+
+              <Route
+                path="/reports"
+                element={<Reports />}
+              />
+
+            </Route>
+
+            {/* Doctor-only routes */}
+
+            <Route element={<RoleRoute role="doctor" />}>
+
+              <Route
+                path="/doctor"
+                element={<DoctorDashboard />}
+              />
+
+            </Route>
+
           </Route>
+
+          {/* Role-based fallback redirect */}
 
           <Route
             path="*"
-            element={<Navigate to="/dashboard" replace />}
+            element={<HomeRedirect />}
           />
 
         </Routes>

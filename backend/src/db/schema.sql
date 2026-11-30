@@ -1,3 +1,5 @@
+-- Users table
+
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(100) NOT NULL,
@@ -5,6 +7,9 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+
+-- Readings table
 
 CREATE TABLE IF NOT EXISTS readings (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -78,3 +83,29 @@ CREATE TRIGGER reading_report_invalidation
 AFTER INSERT OR UPDATE OR DELETE ON readings
 FOR EACH ROW
 EXECUTE FUNCTION bump_report_version();
+
+
+-- User roles: patient and doctor
+
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS role VARCHAR(20)
+NOT NULL DEFAULT 'patient'
+CHECK (role IN ('patient', 'doctor'));
+
+
+-- Doctor-patient assignments
+
+CREATE TABLE IF NOT EXISTS doctor_patients (
+    doctor_id UUID NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    patient_id UUID NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    PRIMARY KEY (doctor_id, patient_id),
+
+    CONSTRAINT different_doctor_patient
+        CHECK (doctor_id <> patient_id)
+);

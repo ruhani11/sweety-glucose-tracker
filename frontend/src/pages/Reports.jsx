@@ -59,7 +59,7 @@ function SummaryCard({ label, value, icon: Icon, unit }) {
   );
 }
 
-export default function Reports() {
+export default function Reports({ patientId = null }) {
   const [type, setType] = useState("daily");
   const [date, setDate] = useState(getToday);
   const [report, setReport] = useState(null);
@@ -69,8 +69,13 @@ export default function Reports() {
   useEffect(() => {
     let active = true;
 
+    // Select the correct API endpoint for patient or doctor
+    const endpoint = patientId
+      ? `/doctor/patients/${encodeURIComponent(patientId)}/reports/${type}`
+      : `/reports/${type}`;
+
     api
-      .get(`/reports/${type}`, {
+      .get(endpoint, {
         params: { date },
       })
       .then(({ data }) => {
@@ -91,7 +96,7 @@ export default function Reports() {
     return () => {
       active = false;
     };
-  }, [type, date]);
+  }, [type, date, patientId]);
 
   function changeReport(nextType) {
     if (nextType === type) return;
@@ -142,11 +147,13 @@ export default function Reports() {
       {/* Page heading */}
       <div>
         <h1 className="text-3xl font-bold text-slate-900">
-          Glucose Reports
+          {patientId ? "Patient Glucose Reports" : "Glucose Reports"}
         </h1>
 
         <p className="mt-2 text-sm text-slate-500">
-          Review your readings and understand your glucose trends over time.
+          {patientId
+            ? "Review glucose readings and trends for the selected patient."
+            : "Review your readings and understand your glucose trends over time."}
         </p>
       </div>
 

@@ -7,11 +7,12 @@ import {
   BarChart3,
   LogOut,
   UserRound,
+  UsersRound,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 
-const navigation = [
+const patientNavigation = [
   {
     label: "Dashboard",
     path: "/dashboard",
@@ -29,8 +30,22 @@ const navigation = [
   },
 ];
 
+const doctorNavigation = [
+  {
+    label: "Assigned Patients",
+    path: "/doctor",
+    icon: UsersRound,
+  },
+];
+
 export default function Layout() {
   const { user, logout } = useAuth();
+
+  const isDoctor = user?.role === "doctor";
+
+  const navigation = isDoctor
+    ? doctorNavigation
+    : patientNavigation;
 
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
@@ -55,7 +70,7 @@ export default function Layout() {
         </div>
 
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Workspace
+          {isDoctor ? "Doctor Workspace" : "Workspace"}
         </p>
 
         <nav className="space-y-2">
@@ -77,6 +92,7 @@ export default function Layout() {
           ))}
         </nav>
 
+        {/* User profile and logout */}
         <div className="mt-auto border-t border-slate-200 pt-5">
           <div className="mb-4 flex items-center gap-3">
             <div className="rounded-full bg-teal-100 p-3 text-teal-800">
@@ -91,6 +107,10 @@ export default function Layout() {
               <p className="truncate text-xs text-slate-500">
                 {user?.email}
               </p>
+
+              <span className="mt-1 inline-block rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-700">
+                {isDoctor ? "Doctor" : "Patient"}
+              </span>
             </div>
           </div>
 
@@ -110,7 +130,9 @@ export default function Layout() {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4 lg:px-8">
           <div>
             <p className="text-xs text-slate-500">
-              Your personal glucose journal
+              {isDoctor
+                ? "Assigned patient glucose monitoring"
+                : "Your personal glucose journal"}
             </p>
 
             <h2 className="font-semibold text-teal-800">
@@ -119,6 +141,11 @@ export default function Layout() {
           </div>
 
           <div className="flex items-center gap-3">
+
+            <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700">
+              {isDoctor ? "Doctor" : "Patient"}
+            </span>
+
             <span className="text-sm text-slate-600">
               {user?.name}
             </span>

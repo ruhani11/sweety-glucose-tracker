@@ -30,6 +30,7 @@ async function processReminder(job) {
     throw new Error("Invalid reminder date.");
   }
 
+  // Generate reminders only for patients, not doctors
   const result = await pool.query(
     `SELECT
        u.id,
@@ -38,6 +39,7 @@ async function processReminder(job) {
      LEFT JOIN readings r
        ON r.user_id = u.id
        AND r.reading_date = $1::date
+     WHERE u.role = 'patient'
      GROUP BY u.id
      HAVING COUNT(r.id) < 4
      ORDER BY u.id`,

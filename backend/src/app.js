@@ -8,6 +8,7 @@ const pool = require("./db/pool");
 const authRoutes = require("./routes/auth.routes");
 const readingRoutes = require("./routes/reading.routes");
 const reportRoutes = require("./routes/report.routes");
+const doctorRoutes = require("./routes/doctor.routes");
 
 const app = express();
 
@@ -36,6 +37,7 @@ app.get("/api/health", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/readings", readingRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/doctor", doctorRoutes);
 
 // 404 handler
 app.use((req, res) => {

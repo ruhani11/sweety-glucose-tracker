@@ -1,5 +1,7 @@
 const express = require("express");
+
 const authenticate = require("../middleware/auth.middleware");
+const { requireRole } = require("../middleware/auth.middleware");
 
 const {
   getDailyReport,
@@ -9,7 +11,8 @@ const {
 
 const router = express.Router();
 
-router.use(authenticate);
+// Only authenticated patients can access their own reports
+router.use(authenticate, requireRole("patient"));
 
 router.get("/daily", getDailyReport);
 router.get("/month-to-date", getMonthToDateReport);

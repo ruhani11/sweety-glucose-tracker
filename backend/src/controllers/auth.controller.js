@@ -4,7 +4,7 @@ const pool = require("../db/pool");
 
 async function register(req, res, next) {
   try {
-    const { name, email, password } = req.body ?? {};
+    const { name, email, password } = req.body || {};
 
     if (
       typeof name !== "string" ||
@@ -36,16 +36,17 @@ async function register(req, res, next) {
 
     if (password.length < 8 || Buffer.byteLength(password) > 72) {
       return res.status(400).json({
-        message: "Password must be at least 8 characters and at most 72 bytes.",
+        message:
+          "Password must be at least 8 characters and at most 72 bytes.",
       });
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
 
     const result = await pool.query(
-      `INSERT INTO users (name, email, password_hash)
-       VALUES ($1, $2, $3)
-       RETURNING id, name, email, created_at`,
+      `INSERT INTO users (name, email, password_hash, role)
+       VALUES ($1, $2, $3, 'patient')
+       RETURNING id, name, email, role, created_at`,
       [cleanName, cleanEmail, passwordHash]
     );
 
@@ -66,7 +67,7 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body ?? {};
+    const { email, password } = req.body || {};
 
     if (
       typeof email !== "string" ||
@@ -81,7 +82,9 @@ async function login(req, res, next) {
     }
 
     const result = await pool.query(
-      "SELECT id, name, email, password_hash FROM users WHERE email = $1",
+      `SELECT id, name, email, password_hash, role
+       FROM users
+       WHERE email = $1`,
       [email.trim().toLowerCase()]
     );
 
@@ -120,6 +123,7 @@ async function login(req, res, next) {
         id: user.id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
@@ -130,7 +134,9 @@ async function login(req, res, next) {
 async function getMe(req, res, next) {
   try {
     const result = await pool.query(
-      "SELECT id, name, email, created_at FROM users WHERE id = $1",
+      `SELECT id, name, email, role, created_at
+       FROM users
+       WHERE id = $1`,
       [req.user.id]
     );
 

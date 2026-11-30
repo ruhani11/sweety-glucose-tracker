@@ -44,6 +44,10 @@ function generateReport(type) {
     try {
       const date = req.query.date ?? getToday();
 
+      // Patients access their own reports.
+      // Doctors access reports of authorized assigned patients.
+      const reportUserId = req.reportUserId ?? req.user.id;
+
       if (!isValidDate(date)) {
         return res.status(400).json({
           message: "Please enter a valid date.",
@@ -62,9 +66,9 @@ function generateReport(type) {
         });
       }
 
-      // Check Redis cache before calculating the report
+      // Check Redis cache using the report owner's ID
       const cacheKey = await getReportCacheKey(
-        req.user.id,
+        reportUserId,
         type,
         date
       );
@@ -81,7 +85,7 @@ function generateReport(type) {
 
       const { startDate, endDate } = getDateRange(type, date);
 
-      const params = [req.user.id, startDate, endDate];
+      const params = [reportUserId, startDate, endDate];
 
       const summaryResult = await pool.query(
         `SELECT
