@@ -7,7 +7,9 @@
     "test": "jest --runInBand",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "db:init": "node src/db/init.js"
+    "db:init": "node src/db/init.js",
+    "worker": "node src/workers/reminder.worker.js",
+    "reminders:now": "node src/scripts/enqueueReminder.js"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +17,7 @@
   "type": "commonjs",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "bullmq": "^5.81.6",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
