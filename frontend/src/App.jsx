@@ -1,36 +1,77 @@
-import { useEffect, useState } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
-function App() {
-  const [status, setStatus] = useState("Connecting...");
+import AuthProvider from "./context/AuthProvider";
+import { useAuth } from "./context/AuthContext";
+import AuthPage from "./pages/AuthPage";
+import Dashboard from "./pages/Dashboard";
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Connection failed");
-        }
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
 
-        return res.json();
-      })
-      .then(() => setStatus("Backend connected"))
-      .catch(() => setStatus("Backend connection failed"));
-  }, []);
+  if (loading) {
+    return <div className="p-8">Loading...</div>;
+  }
 
-  return (
-    <main className="min-h-screen flex items-center justify-center">
-      <div className="bg-white p-10 rounded-2xl shadow-lg text-center">
-        <h1 className="text-4xl font-bold text-teal-600">
-          Sweety
-        </h1>
+  return user ? children : <Navigate to="/login" replace />;
+}
 
-        <p className="mt-2 text-slate-500">
-          Blood Glucose Tracker
-        </p>
+function GuestRoute({ children }) {
+  const { user, loading } = useAuth();
 
-        <p className="mt-6 font-medium">{status}</p>
-      </div>
-    </main>
+  if (loading) {
+    return <div className="p-8">Loading...</div>;
+  }
+
+  return user ? (
+    <Navigate to="/dashboard" replace />
+  ) : (
+    children
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <AuthPage key="login" mode="login" />
+              </GuestRoute>
+            }
+          />
+
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <AuthPage key="register" mode="register" />
+              </GuestRoute>
+            }
+          />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/dashboard" replace />}
+          />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
